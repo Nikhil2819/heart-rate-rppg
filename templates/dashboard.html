@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="display-5 mb-4"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</h1>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-video fa-2x mb-3"></i>
+                <h5 class="card-title">Real-time Monitor</h5>
+                <p class="card-text">Live heart rate monitoring</p>
+                <a href="{{ url_for('real_time_monitoring') }}" class="btn btn-light">Start</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-database fa-2x mb-3"></i>
+                <h5 class="card-title">Dataset Analysis</h5>
+                <p class="card-text">Validate model performance</p>
+                <a href="{{ url_for('dataset_analysis') }}" class="btn btn-light">Analyze</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-info-circle fa-2x mb-3"></i>
+                <h5 class="card-title">Model Info</h5>
+                <p class="card-text">Technical details</p>
+                <a href="{{ url_for('model_info') }}" class="btn btn-light">View</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-history fa-2x mb-3"></i>
+                <h5 class="card-title">History</h5>
+                <p class="card-text">Past analyses</p>
+                <span class="btn btn-light">{{ analyses|length }} records</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-activity me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="card border-0 bg-light">
+                            <div class="card-body text-center">
+                                <i class="fas fa-heartbeat fa-2x text-danger mb-2"></i>
+                                <h6>Quick HR Check</h6>
+                                <p class="small text-muted">Take a quick heart rate measurement</p>
+                                <a href="{{ url_for('real_time_monitoring') }}" class="btn btn-sm btn-primary">Start</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card border-0 bg-light">
+                            <div class="card-body text-center">
+                                <i class="fas fa-chart-bar fa-2x text-success mb-2"></i>
+                                <h6>Run Analysis</h6>
+                                <p class="small text-muted">Validate model on dataset</p>
+                                <a href="{{ url_for('dataset_analysis') }}" class="btn btn-sm btn-success">Run</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-user me-2"></i>User Info</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Username:</strong> {{ current_user.username }}</p>
+                <p><strong>Email:</strong> {{ current_user.email }}</p>
+                <p><strong>Member since:</strong> {{ current_user.created_at.strftime('%Y-%m-%d') }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Analyses</h5>
+            </div>
+            <div class="card-body">
+                {% if analyses %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Date</th>
+                                <th>Results</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for analysis in analyses %}
+                            <tr>
+                                <td>
+                                    <i class="fas fa-{{ 'database' if analysis.analysis_type == 'dataset' else 'video' }} me-2"></i>
+                                    {{ analysis.analysis_type|title }}
+                                </td>
+                                <td>{{ analysis.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    {% if analysis.analysis_type == 'dataset' and analysis.results and analysis.results.summary %}
+                                        {% set summary = analysis.results.summary %}
+                                        <div class="analysis-results">
+                                            <div><strong>{{ summary.successful_analyses }}/{{ summary.total_subjects }}</strong> subjects processed</div>
+                                            {% if summary.average_accuracy %}
+                                                <div class="text-success"><strong>{{ summary.average_accuracy|round(1) }}%</strong> average accuracy</div>
+                                            {% endif %}
+                                            {% if summary.average_error %}
+                                                <div class="text-muted small">{{ summary.average_error|round(1) }} BPM average error</div>
+                                            {% endif %}
+                                        </div>
+                                    {% elif analysis.analysis_type == 'realtime' and analysis.results %}
+                                        <div class="analysis-results">
+                                            {% if analysis.results.average_hr %}
+                                                <div><strong>{{ analysis.results.average_hr|round(1) }} BPM</strong> average</div>
+                                            {% endif %}
+                                            {% if analysis.results.min_hr and analysis.results.max_hr %}
+                                                <div class="text-muted small">Range: {{ analysis.results.min_hr|round(1) }}-{{ analysis.results.max_hr|round(1) }} BPM</div>
+                                            {% endif %}
+                                            {% if analysis.results.total_measurements %}
+                                                <div class="text-muted small">{{ analysis.results.total_measurements }} measurements</div>
+                                            {% endif %}
+                                        </div>
+                                    {% else %}
+                                        <span class="text-muted">No detailed results</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-4">
+                    <i class="fas fa-inbox fa-2x mb-3 d-block"></i>
+                    No analyses yet. <a href="{{ url_for('dataset_analysis') }}">Run your first analysis!</a>
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.analysis-results div {
+    margin-bottom: 2px;
+}
+.analysis-results div:last-child {
+    margin-bottom: 0;
+}
+</style>
+{% endblock %}

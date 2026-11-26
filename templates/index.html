@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row align-items-center min-vh-80">
+    <div class="col-lg-6">
+        <h1 class="display-4 fw-bold text-primary mb-4">
+            <i class="fas fa-heartbeat"></i> HeartRate Pro
+        </h1>
+        <p class="lead mb-4">Advanced remote heart rate monitoring using cutting-edge rPPG (remote Photoplethysmography) technology. Monitor your heart rate in real-time using just your webcam.</p>
+        
+        <div class="row mb-4">
+            <div class="col-md-6 mb-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-video fa-2x text-primary mb-3"></i>
+                        <h5 class="card-title">Real-time Monitoring</h5>
+                        <p class="card-text">Monitor heart rate in real-time using your webcam</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-chart-line fa-2x text-success mb-3"></i>
+                        <h5 class="card-title">Dataset Analysis</h5>
+                        <p class="card-text">Validate accuracy against UBFC-RPPG dataset</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if not current_user.is_authenticated %}
+        <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg px-4 me-md-2">
+                <i class="fas fa-rocket me-2"></i>Get Started
+            </a>
+            <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg px-4">
+                <i class="fas fa-sign-in-alt me-2"></i>Login
+            </a>
+        </div>
+        {% else %}
+        <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg px-4 me-md-2">
+                <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+            </a>
+            <a href="{{ url_for('real_time_monitoring') }}" class="btn btn-success btn-lg px-4">
+                <i class="fas fa-play me-2"></i>Start Monitoring
+            </a>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-lg-6 text-center">
+        <div class="card border-0 shadow-lg">
+            <div class="card-body p-4">
+                <h3 class="text-primary mb-4"><i class="fas fa-cogs me-2"></i>How It Works</h3>
+                <div class="row text-start">
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-primary me-2">1</span>
+                            <strong>Face Detection</strong>
+                        </div>
+                        <p class="small text-muted">Advanced algorithms detect facial regions for signal extraction</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-primary me-2">2</span>
+                            <strong>PPG Signal</strong>
+                        </div>
+                        <p class="small text-muted">Extract blood volume pulses from facial video using green channel</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-primary me-2">3</span>
+                            <strong>FFT Analysis</strong>
+                        </div>
+                        <p class="small text-muted">Frequency domain analysis for accurate heart rate calculation</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-primary me-2">4</span>
+                            <strong>Real-time Results</strong>
+                        </div>
+                        <p class="small text-muted">Instant heart rate monitoring with visualization</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5 pt-5">
+    <div class="col-12">
+        <h2 class="text-center mb-4">Technology Stack</h2>
+        <div class="row text-center">
+            <div class="col-md-3 mb-3">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <i class="fab fa-python fa-3x text-primary mb-3"></i>
+                        <h5 class="text-primary">Flask</h5>
+                        <p class="text-muted">Web Framework</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <i class="fas fa-eye fa-3x text-success mb-3"></i>
+                        <h5 class="text-success">OpenCV</h5>
+                        <p class="text-muted">Computer Vision</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <i class="fas fa-wave-square fa-3x text-info mb-3"></i>
+                        <h5 class="text-info">rPPG</h5>
+                        <p class="text-muted">Remote PPG Technology</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <i class="fab fa-js-square fa-3x text-warning mb-3"></i>
+                        <h5 class="text-warning">Bootstrap</h5>
+                        <p class="text-muted">UI Framework</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

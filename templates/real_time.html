@@ -1,0 +1,384 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4"><i class="fas fa-heartbeat me-2"></i>Real-time Heart Rate Monitoring</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <span class="status-indicator status-inactive" id="statusIndicator"></span>
+                    Live Camera Feed
+                </h5>
+            </div>
+            <div class="card-body text-center">
+                <div id="videoContainer" class="mb-3">
+                    <div id="placeholderVideo" class="alert alert-info">
+                        <h5><i class="fas fa-camera me-2"></i>Camera Feed Will Appear Here</h5>
+                        <p>Click "Start Monitoring" to begin real-time heart rate analysis</p>
+                        <div class="text-center">
+                            <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;"></div>
+                        </div>
+                    </div>
+                    <img id="videoFeed" src="{{ url_for('video_feed') }}" class="video-feed" style="display: none;" alt="Live Camera Feed">
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <button id="startMonitoring" class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-play me-2"></i> Start Monitoring
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button id="stopMonitoring" class="btn btn-danger btn-lg w-100" disabled>
+                            <i class="fas fa-stop me-2"></i> Stop Monitoring
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-info-circle me-2"></i> Instructions:</h6>
+                    <ul class="mb-0">
+                        <li>Ensure good lighting on your face</li>
+                        <li>Keep your face steady and centered in the frame</li>
+                        <li>Maintain a distance of 1-2 feet from the camera</li>
+                        <li>Avoid sudden movements during measurement</li>
+                        <li>The green box shows face detection, blue box shows ROI</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-heartbeat me-2"></i> Heart Rate</h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="heart-rate-display" id="heartRateDisplay">--</div>
+                <p class="text-muted">Beats Per Minute (BPM)</p>
+                
+                <div class="row text-center mb-3">
+                    <div class="col-4">
+                        <div class="card bg-light">
+                            <div class="card-body py-2">
+                                <h6 class="card-title mb-1">Min</h6>
+                                <p class="card-text mb-0" id="minHR">--</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="card bg-light">
+                            <div class="card-body py-2">
+                                <h6 class="card-title mb-1">Avg</h6>
+                                <p class="card-text mb-0" id="avgHR">--</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="card bg-light">
+                            <div class="card-body py-2">
+                                <h6 class="card-title mb-1">Max</h6>
+                                <p class="card-text mb-0" id="maxHR">--</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <h6>Signal Quality</h6>
+                    <div class="progress" style="height: 20px;">
+                        <div id="signalQualityBar" class="progress-bar" role="progressbar" style="width: 0%;">
+                            <span id="signalQualityPercent">0%</span>
+                        </div>
+                    </div>
+                    <small id="signalQualityText" class="text-muted">Waiting for signal...</small>
+                </div>
+                
+                <div class="mb-3">
+                    <h6>Buffer Status</h6>
+                    <div class="progress" style="height: 15px;">
+                        <div id="bufferBar" class="progress-bar bg-info" role="progressbar" style="width: 0%;"></div>
+                    </div>
+                    <small id="bufferText" class="text-muted">Collecting data: 0/150 frames</small>
+                </div>
+                
+                <div id="hrStatus" class="alert alert-info">
+                    <h6>Status</h6>
+                    <p class="mb-0" id="statusText">Ready to start monitoring</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i> Real-time Data</h5>
+            </div>
+            <div class="card-body">
+                <div id="consoleOutput" class="console-output" style="height: 200px; font-size: 0.8em;">
+>>> System Ready
+>>> Heart Rate Monitor Initialized
+>>> Waiting for camera access...
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-history me-2"></i> Session History</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Heart Rate</th>
+                                <th>Signal Quality</th>
+                                <th>Buffer</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sessionHistory">
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">No data yet</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let monitoringActive = false;
+let hrUpdateInterval;
+let consoleUpdateInterval;
+let heartRateHistory = [];
+
+function addToConsole(message) {
+    const consoleElement = document.getElementById('consoleOutput');
+    const timestamp = new Date().toLocaleTimeString();
+    consoleElement.innerHTML += `[${timestamp}] ${message}\n`;
+    consoleElement.scrollTop = consoleElement.scrollHeight;
+    // Also log to browser console
+    console.log(`HR Monitor: ${message}`);
+}
+
+function updateHeartRateDisplay(hrData) {
+    const hrDisplay = document.getElementById('heartRateDisplay');
+    const statusText = document.getElementById('statusText');
+    const signalQualityBar = document.getElementById('signalQualityBar');
+    const signalQualityPercent = document.getElementById('signalQualityPercent');
+    const signalQualityText = document.getElementById('signalQualityText');
+    const bufferBar = document.getElementById('bufferBar');
+    const bufferText = document.getElementById('bufferText');
+    
+    // Update heart rate
+    if (hrData.current_hr && hrData.current_hr > 0) {
+        hrDisplay.textContent = Math.round(hrData.current_hr);
+        heartRateHistory.push(hrData.current_hr);
+        
+        // Update min, avg, max
+        if (hrData.min_hr) document.getElementById('minHR').textContent = Math.round(hrData.min_hr);
+        if (hrData.avg_hr) document.getElementById('avgHR').textContent = Math.round(hrData.avg_hr);
+        if (hrData.max_hr) document.getElementById('maxHR').textContent = Math.round(hrData.max_hr);
+        
+        // Update signal quality
+        const quality = hrData.signal_quality || 0;
+        signalQualityBar.style.width = `${quality}%`;
+        signalQualityPercent.textContent = `${Math.round(quality)}%`;
+        signalQualityText.textContent = `Signal Quality: ${Math.round(quality)}%`;
+        
+        // Update buffer status
+        const bufferPercent = (hrData.buffer_size / 150) * 100;
+        bufferBar.style.width = `${bufferPercent}%`;
+        bufferText.textContent = `Collecting data: ${hrData.buffer_size}/150 frames`;
+        
+        // Update status based on HR
+        if (hrData.current_hr < 60) {
+            statusText.innerHTML = '<i class="fas fa-info-circle"></i> Bradycardia detected';
+            document.getElementById('hrStatus').className = 'alert alert-warning';
+        } else if (hrData.current_hr > 100) {
+            statusText.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Tachycardia detected';
+            document.getElementById('hrStatus').className = 'alert alert-warning';
+        } else {
+            statusText.innerHTML = '<i class="fas fa-check-circle"></i> Normal heart rate';
+            document.getElementById('hrStatus').className = 'alert alert-success';
+        }
+        
+        // Add to session history
+        const historyTable = document.getElementById('sessionHistory');
+        if (historyTable.rows[0].cells[0].textContent === 'No data yet') {
+            historyTable.innerHTML = '';
+        }
+        
+        const newRow = historyTable.insertRow(0);
+        const statusBadge = hrData.current_hr < 60 || hrData.current_hr > 100 ? 
+            '<span class="badge bg-warning">Alert</span>' : 
+            '<span class="badge bg-success">Normal</span>';
+        
+        newRow.innerHTML = `
+            <td>${new Date().toLocaleTimeString()}</td>
+            <td>${Math.round(hrData.current_hr)} BPM</td>
+            <td>${Math.round(quality)}%</td>
+            <td>${hrData.buffer_size}/150</td>
+            <td>${statusBadge}</td>
+        `;
+        
+    } else {
+        hrDisplay.textContent = '--';
+        statusText.innerHTML = '<i class="fas fa-sync-alt"></i> Calculating heart rate...';
+        document.getElementById('hrStatus').className = 'alert alert-info';
+        
+        // Update buffer status only
+        if (hrData.buffer_size > 0) {
+            const bufferPercent = (hrData.buffer_size / 150) * 100;
+            bufferBar.style.width = `${bufferPercent}%`;
+            bufferText.textContent = `Collecting data: ${hrData.buffer_size}/150 frames`;
+            signalQualityBar.style.width = `${bufferPercent}%`;
+            signalQualityPercent.textContent = `${Math.round(bufferPercent)}%`;
+            signalQualityText.textContent = `Collecting data: ${Math.round(bufferPercent)}% complete`;
+        }
+    }
+}
+
+function startMonitoring() {
+    const startBtn = document.getElementById('startMonitoring');
+    const stopBtn = document.getElementById('stopMonitoring');
+    const statusIndicator = document.getElementById('statusIndicator');
+    const placeholder = document.getElementById('placeholderVideo');
+    const videoFeed = document.getElementById('videoFeed');
+    
+    startBtn.disabled = true;
+    stopBtn.disabled = false;
+    statusIndicator.className = 'status-indicator status-active';
+    
+    heartRateHistory = [];
+    
+    addToConsole("Starting heart rate monitoring...");
+    addToConsole("Initializing camera...");
+    
+    // Start monitoring on server
+    fetch('/start_monitoring')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                addToConsole("Camera initialized successfully");
+                addToConsole("Starting face detection and PPG signal extraction...");
+                
+                // Show video feed
+                placeholder.style.display = 'none';
+                videoFeed.style.display = 'block';
+                videoFeed.src = "{{ url_for('video_feed') }}?" + new Date().getTime(); // Prevent caching
+                
+                monitoringActive = true;
+                
+                // Start polling for heart rate data
+                hrUpdateInterval = setInterval(() => {
+                    if (monitoringActive) {
+                        fetch('/get_hr_data')
+                            .then(response => response.json())
+                            .then(hrData => {
+                                updateHeartRateDisplay(hrData);
+                            })
+                            .catch(error => {
+                                addToConsole("Error fetching HR data: " + error);
+                            });
+                    }
+                }, 1000); // Update every second
+                
+                // Console updates
+                consoleUpdateInterval = setInterval(() => {
+                    if (monitoringActive) {
+                        fetch('/get_hr_data')
+                            .then(response => response.json())
+                            .then(hrData => {
+                                if (hrData.buffer_size === 150 && !hrData.current_hr) {
+                                    addToConsole("Buffer full, calculating heart rate...");
+                                } else if (hrData.current_hr) {
+                                    addToConsole(`Heart rate calculated: ${Math.round(hrData.current_hr)} BPM`);
+                                }
+                            });
+                    }
+                }, 5000); // Console update every 5 seconds
+                
+                addToConsole("Monitoring started successfully!");
+                addToConsole("Please keep your face steady and well-lit...");
+                
+            } else {
+                addToConsole("Error: " + data.message);
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+                statusIndicator.className = 'status-indicator status-inactive';
+            }
+        })
+        .catch(error => {
+            addToConsole("Error starting monitoring: " + error);
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            statusIndicator.className = 'status-indicator status-inactive';
+        });
+}
+
+function stopMonitoring() {
+    const startBtn = document.getElementById('startMonitoring');
+    const stopBtn = document.getElementById('stopMonitoring');
+    const statusIndicator = document.getElementById('statusIndicator');
+    const placeholder = document.getElementById('placeholderVideo');
+    const videoFeed = document.getElementById('videoFeed');
+    
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+    statusIndicator.className = 'status-indicator status-inactive';
+    
+    monitoringActive = false;
+    clearInterval(hrUpdateInterval);
+    clearInterval(consoleUpdateInterval);
+    
+    // Stop monitoring on server
+    fetch('/stop_monitoring')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                addToConsole("Monitoring stopped successfully");
+                
+                // Hide video feed
+                videoFeed.style.display = 'none';
+                placeholder.style.display = 'block';
+                
+                // Show session summary
+                if (heartRateHistory.length > 0) {
+                    const avgHR = heartRateHistory.reduce((a, b) => a + b, 0) / heartRateHistory.length;
+                    addToConsole(`Session Summary: Average HR: ${Math.round(avgHR)} BPM, Measurements: ${heartRateHistory.length}`);
+                }
+            }
+        })
+        .catch(error => {
+            addToConsole("Error stopping monitoring: " + error);
+        });
+}
+
+// Event listeners
+document.getElementById('startMonitoring').addEventListener('click', startMonitoring);
+document.getElementById('stopMonitoring').addEventListener('click', stopMonitoring);
+
+// Initialize console
+addToConsole("Heart Rate Monitor Web Interface Loaded");
+addToConsole("System: Ready");
+addToConsole("Model: rPPG Heart Rate Calculator v1.0");
+</script>
+{% endblock %}

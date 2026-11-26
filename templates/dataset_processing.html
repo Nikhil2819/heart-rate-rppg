@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Dataset Processing - HeartRate Monitor Pro{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h2 mb-4">Dataset Processing</h1>
+            <p class="lead">Advanced dataset processing and analysis tools</p>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Dataset Processing Tools</h5>
+                    <p class="card-text">This section is under development. Please use the Dataset Analysis page for processing UBFC datasets.</p>
+                    <a href="{{ url_for('dataset_analysis') }}" class="btn btn-primary">Go to Dataset Analysis</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
